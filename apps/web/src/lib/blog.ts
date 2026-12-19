@@ -1,6 +1,5 @@
 import { pageSchema } from "fumadocs-core/source/schema";
 import { z } from "astro/zod";
-import { i18n } from "@/lib/i18n";
 
 export const blogPageSchema = pageSchema.extend({
   /** publish date, posts are sorted by it */
@@ -56,14 +55,11 @@ type BlogPage = {
 };
 
 /**
- * URL of blog routes, like `getBlogUrl(['tags'], locale)` for the tags page.
+ * URL of blog routes, like `getBlogUrl(['tags'])` for the tags page.
  * Keep the base URL in sync with `blogSource` in `lib/source.ts`.
  */
-export function getBlogUrl(
-  slugs: string[] = [],
-  locale: string = i18n.defaultLanguage,
-): string {
-  return ["/blog", locale, ...slugs.filter(Boolean)].join("/");
+export function getBlogUrl(slugs: string[] = []): string {
+  return ["/blog", ...slugs.filter(Boolean)].join("/");
 }
 
 /** lowercase, whitespace replaced by `-` */
@@ -78,7 +74,7 @@ export function getPosts(
 ): BlogPost[] {
   const posts: BlogPost[] = [];
 
-  for (const { url, locale, data } of pages) {
+  for (const { url, data } of pages) {
     const post: BlogPost = {
       url,
       title: data.title ?? "Untitled",
@@ -94,7 +90,7 @@ export function getPosts(
       post.tags.push({
         name,
         slug,
-        url: getBlogUrl(["tags", slug], locale ?? i18n.defaultLanguage),
+        url: getBlogUrl(["tags", slug]),
       });
     }
     for (const id of data.authors ?? []) {

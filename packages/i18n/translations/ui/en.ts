@@ -1,6 +1,7 @@
 export default {
   "nav.about": "About",
   "nav.events": "Events",
+  "nav.blog": "Blog",
   "nav.projects": "Projects",
   "nav.support": "Support us",
   "hero.tagline.1": "A place where young",

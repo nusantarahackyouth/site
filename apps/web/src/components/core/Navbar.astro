@@ -1,5 +1,4 @@
 ---
-import Logo from "@/assets/logo.svg";
 import FlagEN from "@/assets/flags/en.svg";
 import FlagID from "@/assets/flags/id.svg";
 import { getLang, t } from "@nhy/i18n";
@@ -124,6 +123,10 @@ const lang = getLang(Astro.request);
 
       transitionOverlay.style.opacity = "0";
       transitionOverlay.style.pointerEvents = "none";
+
+      if (/^\/blog(?:\/|$)/.test(window.location.pathname)) {
+        window.location.reload();
+      }
     };
 
     updateFlags();
@@ -133,6 +136,17 @@ const lang = getLang(Astro.request);
   }
 
   setupNavbar();
+
+  const blogPostRegex = /^\/blog\/(?!tags(?:\/|$)).+/;
+
+  function updateSidebar() {
+    const isBlogPost = blogPostRegex.test(window.location.pathname);
+    const sidebar = document.getElementById("blog-undo");
+    sidebar?.classList.toggle("hidden", !isBlogPost);
+  }
+
+  // Runs on initial page load AND after every client-side navigation
+  document.addEventListener("astro:page-load", updateSidebar);
 </script>
 
 <div
@@ -155,15 +169,19 @@ const lang = getLang(Astro.request);
         <p class="text-primary">Nusantara</p>
         <p class="font-bold">Hack Youth</p>
       </span>
+      <div id="blog-undo"></div>
     </div>
   </a>
   <div class="flex gap-4 items-center text-sm font-semibold">
-    <div class="hidden md:flex gap-2">
+    <div class="hidden md:flex gap-4">
       <a href="/about" data-i18n="nav.about">
         {t("nav.about", lang)}
       </a>
       <a href="/events" data-i18n="nav.events">
         {t("nav.events", lang)}
+      </a>
+      <a href="/blog" data-i18n="nav.blog">
+        {t("nav.blog", lang)}
       </a>
       <a href="/projects" data-i18n="nav.projects">
         {t("nav.projects", lang)}

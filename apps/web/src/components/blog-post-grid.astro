@@ -30,16 +30,11 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
           />
         )}
         <div class="flex flex-1 flex-col gap-3 p-6">
-          {post.date && (
-            <time
-              dateTime={post.date.toISOString()}
-              class="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground"
-            >
-              {dateFormat.format(post.date)}
-            </time>
-          )}
           <h2 class="font-serif text-2xl font-medium leading-tight">
-            <a href={post.url} class="transition-colors group-hover:text-primary">
+            <a
+              href={post.url}
+              class="transition-colors group-hover:text-primary"
+            >
               {post.title}
             </a>
           </h2>

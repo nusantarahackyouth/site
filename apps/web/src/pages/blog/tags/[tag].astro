@@ -1,0 +1,41 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import BlogPostGrid from "@/components/blog-post-grid.astro";
+import { blogAuthors, blogSource } from "@/lib/source";
+import { getBlogUrl, getPosts, getTagPosts } from "@/lib/blog";
+import { getLang } from "@nhy/i18n";
+
+const lang = getLang(Astro.request);
+const { tag } = Astro.params;
+const posts = getPosts(blogSource.getPages(lang), blogAuthors);
+const found = tag === undefined ? undefined : getTagPosts(posts, tag);
+
+if (!found) {
+  return Astro.rewrite("/404");
+}
+
+const tagsUrl = getBlogUrl(["tags"]);
+---
+
+<Layout title={`#${found.tag.name}`} lang={lang}>
+  <section class="inner px-6 py-32">
+    <div class="flex max-w-2xl flex-col gap-4 border-b border-border pb-10">
+      <a
+        href={tagsUrl}
+        class="text-sm font-semibold text-muted-foreground underline decoration-border decoration-2 underline-offset-4 transition-colors hover:text-primary"
+      >
+        All tags
+      </a>
+      <h1 class="font-serif text-4xl font-medium leading-tight sm:text-5xl">
+        #{found.tag.name}
+      </h1>
+      <p class="text-muted-foreground">
+        {found.posts.length} {found.posts.length === 1 ? "post" : "posts"}
+      </p>
+    </div>
+
+    <div class="mt-10">
+      <BlogPostGrid posts={found.posts} />
+    </div>
+  </section>
+</Layout>

@@ -1,40 +1,23 @@
 ---
-import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import Layout from "@/layouts/Layout.astro";
 import { blogAuthors, blogSource } from "@/lib/source";
-import { findPost, getBlogUrl, getPosts } from "@/lib/blog";
+import { findPost, getPosts } from "@/lib/blog";
+import { getLang } from "@nhy/i18n";
 
-export const prerender = true;
+const lang = getLang(Astro.request);
+const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const page = blogSource.getPageByUrl(pathname, lang);
+const found = page
+  ? findPost(getPosts(blogSource.getPages(lang), blogAuthors), page.url)
+  : undefined;
 
-export const getStaticPaths = (() => {
-  const paths = [];
+if (!page || !found) {
+  return Astro.rewrite("/404");
+}
 
-  for (const { language, pages } of blogSource.getLanguages()) {
-    const posts = getPosts(blogSource.getPages(language), blogAuthors);
-
-    for (const page of pages) {
-      const found = findPost(posts, page.url);
-      if (!found) continue;
-
-      paths.push({
-        params: {
-          lang: language,
-          slug: decodeURI(page.slugs.join("/")) || undefined,
-        },
-        props: { lang: language, page, ...found },
-      });
-    }
-  }
-
-  return paths;
-}) satisfies GetStaticPaths;
-
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-
-const { lang, page, post, newer, older } = Astro.props;
+const { post, newer, older } = found;
 const { body: Content, toc } = await page.data.load();
 const provider = { lang, pathname: Astro.url.pathname, params: Astro.params };
-const backUrl = getBlogUrl([], lang);
 const date = post.date
   ? new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-US", {
       dateStyle: "medium",
@@ -45,13 +28,6 @@ const date = post.date
 
 <Layout title={post.title} description={post.description} lang={lang}>
   <article class="inner max-w-4xl px-6 py-32">
-    <a
-      href={backUrl}
-      class="text-sm font-semibold text-muted-foreground underline decoration-border decoration-2 underline-offset-4 transition-colors hover:text-primary"
-    >
-      Back to blog
-    </a>
-
     <header class="mt-10 flex flex-col gap-4 border-b border-border pb-10">
       <div class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         {date && <time dateTime={post.date?.toISOString()}>{date}</time>}

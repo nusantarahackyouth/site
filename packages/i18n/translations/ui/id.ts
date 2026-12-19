@@ -1,6 +1,7 @@
 export default {
   "nav.about": "Tentang",
   "nav.events": "Acara",
+  "nav.blog": "Blog",
   "nav.projects": "Projek",
   "nav.support": "Dukung kami",
   "hero.tagline.1": "Tempat anak muda",

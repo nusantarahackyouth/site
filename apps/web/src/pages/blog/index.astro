@@ -1,5 +1,46 @@
 ---
-export const prerender = true;
+import Layout from "@/layouts/Layout.astro";
+import BlogPostGrid from "@/components/blog-post-grid.astro";
+import { blogAuthors, blogSource } from "@/lib/source";
+import { getPosts } from "@/lib/blog";
+import { getLang } from "@nhy/i18n";
+import Noise from "@/components/ui/noise";
+import Cover from "@/assets/events/haven-26/jakarta/photo-01.jpg";
+import { Image } from "astro:assets";
 
-return Astro.redirect("/blog/en");
+const lang = getLang(Astro.request);
+const posts = getPosts(blogSource.getPages(lang), blogAuthors);
 ---
+
+<Layout
+  title="Blog"
+  description="Notes, updates, and stories from Nusantara Hack Youth."
+  lang={lang}
+>
+  <section class="inner px-6 py-32">
+    <div class="relative w-full h-[18rem] rounded-2xl overflow-clip">
+      <Image src={Cover} alt="photo" class="object-cover h-full" />
+      <Noise
+        opacity={0.5}
+        size={1}
+        fps={24}
+        blendMode="overlay"
+        contrast={0.3}
+        colored={false}
+        dust={0.1}
+        scratches={0.65}
+        scanlines={0}
+        flicker={0.2}
+        client:load
+      />
+      <p class="absolute z-10 bottom-7 left-8 mix-blend-exclusion text-2xl font-serif font-medium">
+        blog.
+      </p>
+      <span class="absolute inset-0 h-full w-full bg-linear-to-b from-transparent via-black/20 to-black/80 pointer-events-none" />
+    </div>
+
+    <div class="mt-10">
+      <BlogPostGrid posts={posts} />
+    </div>
+  </section>
+</Layout>

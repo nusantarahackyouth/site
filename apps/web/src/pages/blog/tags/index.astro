@@ -1,22 +1,10 @@
 ---
-import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import Layout from "@/layouts/Layout.astro";
 import { blogAuthors, blogSource } from "@/lib/source";
 import { getPosts, getTags } from "@/lib/blog";
-import { i18n } from "@/lib/i18n";
+import { getLang } from "@nhy/i18n";
 
-export const prerender = true;
-
-export const getStaticPaths = (() => {
-  return i18n.languages.map((language) => ({
-    params: { lang: language },
-    props: { lang: language },
-  }));
-}) satisfies GetStaticPaths;
-
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-
-const { lang } = Astro.props;
+const lang = getLang(Astro.request);
 const tags = getTags(getPosts(blogSource.getPages(lang), blogAuthors));
 ---
 

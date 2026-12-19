@@ -18,7 +18,7 @@ export const blogSource = loader(
   {
     baseUrl: '/blog',
     i18n,
-    url: (slugs, locale) => getBlogUrl(slugs, locale),
+    url: (slugs) => getBlogUrl(slugs),
   },
 );
 
